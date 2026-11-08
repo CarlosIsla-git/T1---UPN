@@ -23,10 +23,18 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
     if isinstance(w,(tk.Button,tk.Label,tk.Canvas)) and w.winfo_ismapped():
      if w.winfo_rooty()+w.winfo_height()>root.winfo_rooty()+root.winfo_height()+2:
       clipped.append((w.winfo_class(),w.cget('text') if isinstance(w,(tk.Button,tk.Label)) else 'canvas'))
-   print(key,'CLIPPED',clipped)
+   print(key,'CLIPPED',clipped);assert not clipped
+   if key=='billetes':
+    from tablas import EnterpriseTable
+    t=next(w for w in walk(root) if isinstance(w,EnterpriseTable))
+    assert t.winfo_height()>=5*t.rowheight, 'Las cinco denominaciones deben verse completas'
+    assert app.animation_job is None
    for w in list(walk(app.content)):
     if isinstance(w,tk.Button) and any(t in w.cget('text') for t in ['Comparar','Calcular','Mostrar solución','Siguiente','anterior','Burbuja','Selección','Inserción']):
      w.invoke();root.update()
+   if key=='orden':
+    next(w for w in walk(app.content) if isinstance(w,tk.Button) and w.cget('text')=='Burbuja').invoke()
+    assert app.animation_job is not None
    if key=='pedidos':
     app.pedido_dialog();root.update()
     for w in root.winfo_children():

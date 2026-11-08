@@ -21,8 +21,8 @@ Cuenta inicial: **admin / admin**. Se crea una sola vez en `usuarios.db`, con co
 ## Funcionalidades
 
 1. Pedidos: alta, edición, eliminación confirmada, filtro por nombre, métricas y exportación con selector de destino PDF/DOCX.
-2. Búsqueda: cuatro algoritmos, resultados por método, intervalo acotado y comparación de pedidos examinados.
-3. Ordenamiento: burbuja, selección e inserción, gráficos adaptables y comparación.
+2. Búsqueda: cuatro algoritmos, pestañas de gráfico y resultados, intervalo acotado y comparación de pedidos examinados.
+3. Ordenamiento: burbuja, selección e inserción, animación paso a paso, pausa, velocidad ajustable, valores sobre las barras y comparación.
 4. Voraz: casos 380, 670 y 920, desglose de las cinco denominaciones e imagen referencial.
 5. Grafos: mapa del Perú, BFS, Prim, leyenda y controles laterales. Pesos académicos, no mediciones de carreteras.
 6. Reinas: tablero interactivo y enumeración de las 92 soluciones.
@@ -42,3 +42,5 @@ py -3.13 -m unittest discover -s tests -v
 - Ilustración del camión: dibujo vectorial en Canvas, creado para esta interfaz.
 
 La exportación genera un informe con análisis y resultados reales al momento de guardar. Revisar los datos de presentación académica antes de entregar.
+
+Las tablas comparten cabecera oscura, filas alternadas, etiquetas de prioridad/estado, selección por clic o teclado y resumen fijo. El total general de pedidos incluye todos los registros aunque se filtre por cliente.

@@ -9,6 +9,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import database as db
 from modelos import CIUDADES, PRIORIDADES, BILLETES, GRAFO
 from algoritmos import *
+from tablas import EnterpriseTable
 
 BASE = Path(__file__).resolve().parent
 YELLOW='#FFB900'; DARK='#171B21'; INK='#20252D'; MUTED='#707988'; BG='#F5F6F8'; WHITE='#FFFFFF'; BORDER='#E4E7EB'
@@ -62,6 +63,7 @@ class App:
         tk.Label(parent,image=photo,bg=parent.cget('bg')).pack(pady=12)
 
     def clear_root(self):
+        self.cancel_animation()
         self.root.unbind('<Return>')
         for w in self.root.winfo_children(): w.destroy()
 
@@ -123,12 +125,13 @@ class App:
         self.button(side,'↪  Cerrar sesión',self.show_login,'dark').pack(side='bottom',fill='x',padx=18,pady=10)
         self.label(side,'●  UPN Cargo S.A.C.',10,YELLOW,True).pack(side='bottom',anchor='w',padx=24,pady=4)
         main=tk.Frame(self.root,bg=BG);main.pack(side='left',fill='both',expand=True)
-        top=tk.Frame(main,bg=WHITE,height=64);top.pack(fill='x');top.pack_propagate(False)
+        top=tk.Frame(main,bg=WHITE,height=48);top.pack(fill='x');top.pack_propagate(False)
         self.label(top,'OPERACIONES  /  SGIOL',9,MUTED,True).pack(side='left',padx=26)
         self.label(top,f"●  {self.user['nombre']}  ·  {self.user['rol']}",10,INK).pack(side='right',padx=24)
-        self.content=tk.Frame(main,bg=BG);self.content.pack(fill='both',expand=True,padx=26,pady=20)
+        self.content=tk.Frame(main,bg=BG);self.content.pack(fill='both',expand=True,padx=26,pady=14)
 
     def navigate(self,key):
+        self.cancel_animation()
         self.active=key
         for name,b in self.nav.items(): b.config(bg='#3C3420' if name==key else DARK,fg=YELLOW if name==key else '#BBC2CC')
         for w in self.content.winfo_children():w.destroy()
@@ -136,39 +139,39 @@ class App:
 
     def heading(self,title,subtitle):
         self.label(self.content,title,23,bold=True).pack(anchor='w')
-        self.label(self.content,subtitle,10,MUTED,wraplength=930,justify='left').pack(anchor='w',pady=(5,18))
+        self.label(self.content,subtitle,10,MUTED,wraplength=930,justify='left').pack(anchor='w',pady=(5,12))
 
-    def table(self,parent,columns,height=8,widths=None):
-        frame=tk.Frame(parent,bg=WHITE);frame.pack(fill='both',expand=True)
-        tree=ttk.Treeview(frame,columns=columns,show='headings',height=height,selectmode='browse')
-        for i,col in enumerate(columns):
-            tree.heading(col,text=col); tree.column(col,width=(widths or {}).get(col,110),minwidth=60,anchor='w' if i==1 else 'center')
-        y=ttk.Scrollbar(frame,orient='vertical',command=tree.yview);y.pack(side='right',fill='y')
-        x=ttk.Scrollbar(frame,orient='horizontal',command=tree.xview);x.pack(side='bottom',fill='x')
-        tree.configure(yscrollcommand=y.set,xscrollcommand=x.set); tree.pack(fill='both',expand=True)
-        tree.tag_configure('odd',background='#FAFBFC')
-        return tree
+    def table(self,parent,columns,height=8,widths=None,title='Resultados'):
+        return EnterpriseTable(parent,columns,height,widths,title)
+
+    def cancel_animation(self):
+        job=getattr(self,'animation_job',None)
+        if job:
+            self.root.after_cancel(job)
+            self.animation_job=None
 
     def show_pedidos(self):
         self.heading('Gestión de pedidos','ACTIVIDAD 01  ·  Registros estructurados y búsqueda por nombre de cliente')
         data=db.get_all()
         metrics=tk.Frame(self.content,bg=BG);metrics.pack(fill='x',pady=(0,16))
         for title,value in [('PEDIDOS',len(data)),('VALOR DE ENVÍOS',f"S/ {sum(p['Costo'] for p in data):,.2f}"),('PESO TOTAL',f"{sum(p['Peso'] for p in data):,.1f} kg"),('PRIORIDAD ALTA',sum(p['Prioridad']=='Alta' for p in data))]:
-            c=self.card(metrics,padx=18,pady=12);c.pack(side='left',fill='x',expand=True,padx=(0,10))
-            self.label(c,title,8,MUTED,True).pack(anchor='w');self.label(c,str(value),21,bold=True).pack(anchor='w',pady=(5,0))
-        c=self.card(self.content,padx=16,pady=16);c.pack(fill='both',expand=True)
+            c=self.card(metrics,padx=18,pady=8);c.pack(side='left',fill='x',expand=True,padx=(0,10))
+            self.label(c,title,8,MUTED,True).pack(anchor='w');self.label(c,str(value),18,bold=True).pack(anchor='w',pady=(5,0))
+        c=self.card(self.content,padx=16,pady=12);c.pack(fill='both',expand=True)
         toolbar=tk.Frame(c,bg=WHITE);toolbar.pack(fill='x',pady=(0,15))
         search=tk.StringVar(); e=ttk.Entry(toolbar,textvariable=search,width=24);e.pack(side='left',padx=(0,8))
-        tree=self.table(c,['Código','Cliente','Ciudad','Peso (kg)','Prioridad','Costo (S/)'],widths={'Cliente':220})
+        tree=self.table(c,['Código','Cliente','Ciudad','Peso (kg)','Prioridad','Costo (S/)'],widths={'Cliente':220},title='Lista de pedidos')
         def fill(*args):
             tree.delete(*tree.get_children())
             # La actividad 1 requiere coincidencias en el nombre del cliente.
             rows=[p for p in db.get_all() if search.get().strip().casefold() in p['Cliente'].casefold()]
             for i,p in enumerate(rows):tree.insert('', 'end',iid=p['Codigo'],values=(p['Codigo'],p['Cliente'],p['Ciudad'],f"{p['Peso']:.2f}",p['Prioridad'],f"{p['Costo']:.2f}"),tags=('odd',) if i%2 else ())
+            all_rows=db.get_all()
+            tree.set_summary(['Total general',f'{len(all_rows)} pedidos','',f"{sum(p['Peso'] for p in all_rows):.1f} kg",f"{sum(p['Prioridad']=='Alta' for p in all_rows)} altas",f"{sum(p['Costo'] for p in all_rows):,.2f}"],total=len(all_rows))
         self.button(toolbar,'⌕ Buscar cliente',fill,'secondary').pack(side='left')
         self.button(toolbar,'↓ Informe',self.generar_informe,'secondary').pack(side='right',padx=6)
         self.button(toolbar,'+ Nuevo pedido',lambda:self.pedido_dialog()).pack(side='right')
-        bottom=tk.Frame(c,bg=WHITE);bottom.pack(side='bottom',fill='x',pady=(14,0),before=tree.master)
+        bottom=tk.Frame(c,bg=WHITE);bottom.pack(side='bottom',fill='x',pady=(8,0),before=tree.container)
         self.label(bottom,'Selecciona un pedido para editarlo o eliminarlo.',9,MUTED).pack(side='left')
         def selected():
             sel=tree.selection()
@@ -220,8 +223,11 @@ class App:
             f,v,_=self.field(c,label,val); f.pack(side='left',fill='x',expand=True,padx=(0,16));params.append(v)
         result=self.label(self.content,'',10,MUTED,wraplength=950,justify='left');result.pack(fill='x',pady=12)
         body=self.card(self.content,padx=16,pady=12);body.pack(fill='both',expand=True,pady=(0,10))
-        tree=self.table(body,['Algoritmo','Pedido encontrado','Comparaciones','Complejidad'],height=4,widths={'Algoritmo':170,'Pedido encontrado':250})
-        chart=tk.Frame(body,bg=WHITE);chart.pack(fill='both',expand=True)
+        tabs=ttk.Notebook(body);tabs.pack(fill='both',expand=True)
+        results_tab=tk.Frame(tabs,bg=WHITE,padx=10,pady=10)
+        chart=tk.Frame(tabs,bg=WHITE,padx=12,pady=12)
+        tabs.add(chart,text='  Comparación gráfica  ');tabs.add(results_tab,text='  Resultados por algoritmo  ')
+        tree=self.table(results_tab,['Algoritmo','Pedido encontrado','Comparaciones','Complejidad'],height=4,widths={'Algoritmo':180,'Pedido encontrado':290},title='Resultados de búsqueda')
         explanation=self.label(self.content,'La búsqueda binaria requiere ordenar por código. La acotada solo revisa el intervalo indicado (posiciones en la lista ordenada por código).\nEl gráfico mide pedidos examinados; no incluye el costo de ordenar O(n log n). Para 10 000 pedidos, la binaria examina como máximo 14 posiciones.',9,MUTED,wraplength=950,justify='left');explanation.pack(side='bottom',anchor='w',before=body)
         def run():
             code=params[0].get().strip().upper()
@@ -234,11 +240,12 @@ class App:
             names=['Lineal','Lineal acotada','Binaria iterativa','Binaria recursiva']; tree.delete(*tree.get_children())
             for name,(p,count),big in zip(names,results,['O(n)','O(k), k = intervalo','O(log n)','O(log n)']):
                 tree.insert('','end',values=(name,f"{p['Codigo']} · {p['Cliente']}" if p else 'No encontrado'+(' en intervalo' if name=='Lineal acotada' else ''),count,big))
+            tree.set_summary(['4 algoritmos',f'Código: {code}','',''])
             found=results[0][0]
             result.config(text=f"{found['Codigo']} · {found['Cliente']} · {found['Ciudad']} · S/ {found['Costo']:.2f}" if found else f'No existe un pedido con el código {code}.')
             for w in chart.winfo_children():w.destroy()
-            fig=Figure(figsize=(8,2.4),dpi=100,layout='constrained');ax=fig.add_subplot()
-            counts=[r[1] for r in results];bars=ax.barh(names,counts,color=[YELLOW,'#FFD873',DARK,'#7F8C9F']);ax.invert_yaxis();ax.set_xlabel('Pedidos examinados (menos es mejor)');ax.set_xlim(0,max(counts+[1])*1.2)
+            fig=Figure(figsize=(8,3.5),dpi=100,layout='constrained');ax=fig.add_subplot()
+            counts=[r[1] for r in results];bars=ax.barh(names,counts,height=.55,color=[YELLOW,'#FFD873',DARK,'#7F8C9F']);ax.invert_yaxis();ax.set_title('Comparaciones por algoritmo',loc='left',pad=16,fontsize=12);ax.tick_params(axis='y',labelsize=10);ax.set_xlabel('Pedidos examinados (menos es mejor)');ax.set_xlim(0,max(counts+[1])*1.2)
             for b,n in zip(bars,counts):ax.text(n+.1,b.get_y()+b.get_height()/2,str(n),va='center')
             for spine in ax.spines.values():spine.set_visible(False)
             cv=FigureCanvasTkAgg(fig,chart);cv.draw();cv.get_tk_widget().pack(fill='both',expand=True)
@@ -246,49 +253,84 @@ class App:
         if data:run()
 
     def show_orden(self):
-        self.heading('Ordenamiento visual','ACTIVIDAD 03  ·  Compara burbuja, selección e inserción por costo de envío')
+        self.heading('Ordenamiento visual','ACTIVIDAD 03  ·  Observa cada comparación e intercambio en tiempo real')
         c=self.card(self.content,padx=18,pady=15);c.pack(fill='both',expand=True)
-        toolbar=tk.Frame(c,bg=WHITE);toolbar.pack(fill='x',pady=(0,12))
+        toolbar=tk.Frame(c,bg=WHITE);toolbar.pack(fill='x',pady=(0,8))
+        controls=tk.Frame(c,bg=WHITE);controls.pack(fill='x',pady=(0,8))
+        stats=self.label(c,'Selecciona un algoritmo para comenzar.',10,INK,justify='left');stats.pack(side='bottom',fill='x',pady=8)
+        self.label(c,'Amarillo: pedidos · Coral: posiciones examinadas · Verde: orden final. Peor caso O(n²); inserción mejora a O(n) con datos ordenados.',9,MUTED,wraplength=950,justify='left').pack(side='bottom',anchor='w')
         chart=tk.Frame(c,bg=WHITE);chart.pack(fill='both',expand=True)
-        stats=self.label(c,'',11,INK,wraplength=950,justify='left');stats.pack(side='bottom',fill='x',pady=10,before=chart)
-        self.label(c,'Inserción favorece conjuntos pequeños o casi ordenados: mejor caso O(n). Burbuja sin corte y selección realizan n(n−1)/2 comparaciones.\nLos tres tienen peor caso O(n²); con grandes volúmenes convienen algoritmos O(n log n). Empates de costo pueden cambiar de posición con selección.',9,MUTED,wraplength=950,justify='left').pack(side='bottom',anchor='w',before=chart)
-        def draw(rows,title):
-            for w in chart.winfo_children():w.destroy()
-            fig=Figure(figsize=(9,3.5),dpi=100,layout='constrained');ax=fig.add_subplot()
-            ax.bar([p['Codigo'] for p in rows],[p['Costo'] for p in rows],color=YELLOW,width=.65)
-            ax.set_title(title,loc='left',fontsize=12,pad=18);ax.set_ylabel('Costo de envío (S/)');ax.tick_params(axis='x',labelrotation=45,labelsize=8)
-            ax.spines[['top','right']].set_visible(False);ax.grid(axis='y',alpha=.15);ax.set_axisbelow(True)
-            cv=FigureCanvasTkAgg(fig,chart);cv.draw();cv.get_tk_widget().pack(fill='both',expand=True)
+        fig=Figure(figsize=(9,3.6),dpi=100,layout='constrained');ax=fig.add_subplot()
+        cv=FigureCanvasTkAgg(fig,chart);cv.get_tk_widget().pack(fill='both',expand=True)
+        state={'iterator':None,'paused':False,'method':'','rows':db.get_all()}
+        self.sort_state=state
+        delay=tk.IntVar(value=140)
+        self.label(controls,'Velocidad (ms por paso)',9,MUTED).pack(side='left')
+        tk.Scale(controls,from_=20,to=600,resolution=20,orient='horizontal',variable=delay,bg=WHITE,highlightthickness=0,length=150).pack(side='left',padx=8)
+        def draw(rows,title,active=(),done=False):
+            ax.clear();state['rows']=rows
+            costs=[p['Costo'] for p in rows]
+            bars=ax.bar(range(len(rows)),costs,color=['#23A879' if done else ('#EB795B' if i in active else YELLOW) for i in range(len(rows))],width=.65)
+            ax.bar_label(bars,labels=[f'{v:,.2f}' if v%1 else f'{v:,.0f}' for v in costs],padding=5,fontsize=8,fontweight='bold')
+            ax.set_xticks(range(len(rows)),[p['Codigo'] for p in rows],rotation=45,ha='right',fontsize=8)
+            ax.set_ylim(0,max(costs+[1])*1.22);ax.set_title(title,loc='left',fontsize=12,pad=16);ax.set_ylabel('Costo de envío (S/)')
+            ax.spines[['top','right']].set_visible(False);ax.grid(axis='y',alpha=.15);ax.set_axisbelow(True);cv.draw_idle()
+        def tick():
+            self.animation_job=None
+            if state['paused'] or state['iterator'] is None:return
+            try:rows,count,active,message=next(state['iterator'])
+            except StopIteration:state['iterator']=None;return
+            done=message=='Ordenamiento completado'
+            stats.config(text=f"{state['method']} · {count} comparaciones · {message}")
+            draw(rows,state['method']+' · '+message,active,done)
+            if done:state['iterator']=None
+            else:self.animation_job=self.root.after(delay.get(),tick)
         def run(method):
-            data=db.get_all(); funcs=[ordenar_burbuja,ordenar_seleccion,ordenar_insercion];names=['Burbuja','Selección','Inserción']
-            if method==3:
-                results=[f(data) for f in funcs];stats.config(text='   |   '.join(f'{name}: {r[1]} comparaciones' for name,r in zip(names,results)));draw(results[2][0],'Resultado · costo de menor a mayor')
-            else:
-                r=funcs[method](data);stats.config(text=f'{names[method]} · {r[1]} comparaciones · {len(data)} pedidos · peor caso O(n²)');draw(r[0],f'{names[method]} · pedidos ordenados')
-        for i,name in enumerate(['Burbuja','Selección','Inserción','Comparar los tres']):self.button(toolbar,name,lambda i=i:run(i),'primary' if i==3 else 'secondary').pack(side='left',padx=(0,8))
+            self.cancel_animation();state.update(iterator=pasos_ordenamiento(db.get_all(),method),paused=False,method=method);pause.config(text='Pausar');tick()
+        def toggle():
+            if state['iterator'] is None:return
+            state['paused']=not state['paused'];pause.config(text='Continuar' if state['paused'] else 'Pausar')
+            if state['paused']:self.cancel_animation()
+            else:tick()
+        def reset():
+            self.cancel_animation();state.update(iterator=None,paused=False);pause.config(text='Pausar');stats.config(text='Estado inicial restaurado.');draw(db.get_all(),'Estado inicial de los pedidos')
+        def compare():
+            self.cancel_animation();state['iterator']=None
+            data=db.get_all();results=[f(data) for f in [ordenar_burbuja,ordenar_seleccion,ordenar_insercion]]
+            stats.config(text='   |   '.join(f'{name}: {r[1]} comparaciones' for name,r in zip(['Burbuja','Selección','Inserción'],results)))
+            draw(results[2][0],'Comparación final · costo de menor a mayor',done=True)
+        for name in ['Burbuja','Selección','Inserción']:self.button(toolbar,name,lambda name=name:run(name),'secondary').pack(side='left',padx=(0,8))
+        self.button(toolbar,'Comparar los tres',compare).pack(side='left')
+        pause=self.button(controls,'Pausar',toggle,'secondary');pause.pack(side='left',padx=8)
+        self.button(controls,'Reiniciar',reset,'secondary').pack(side='left')
         draw(db.get_all(),'Estado inicial de los pedidos')
 
     def show_billetes(self):
         self.heading('Viáticos, en menos billetes','ACTIVIDAD 04  ·  Estrategia voraz con denominaciones S/ 200, 100, 50, 20 y 10')
-        top=self.card(self.content,padx=18,pady=14);top.pack(fill='x')
+        top=self.card(self.content,padx=18,pady=8);top.pack(fill='x')
         f,amount,_=self.field(top,'Monto a entregar (S/)','380');f.pack(side='left',padx=(0,18))
         for n in [380,670,920]:self.button(top,f'S/ {n}',lambda n=n:(amount.set(str(n)),run()),'secondary').pack(side='right',padx=5,pady=15)
-        content=tk.Frame(self.content,bg=BG);content.pack(fill='both',expand=True,pady=16)
-        left=self.card(content,padx=18,pady=18);left.pack(side='left',fill='both',expand=True,padx=(0,16))
+        note=self.label(self.content,'Se elige el mayor billete que cabe en el saldo, con disponibilidad ilimitada. No siempre es óptimo: con [1, 3, 4] y monto 6, el voraz usa 3 monedas; 3 + 3 usa solo 2.',9,MUTED,wraplength=950,justify='left');note.pack(side='bottom',fill='x',pady=(8,0))
+        content=tk.Frame(self.content,bg=BG);content.pack(fill='both',expand=True,pady=(14,0))
+        content.columnconfigure(0,weight=1,uniform='billetes');content.columnconfigure(1,weight=1,uniform='billetes');content.rowconfigure(0,weight=1)
+        left=self.card(content,padx=16,pady=12);left.grid(row=0,column=0,sticky='nsew',padx=(0,12))
         self.label(left,'Billetes disponibles',16,bold=True).pack(anchor='w')
-        self.image(left,'billetes-frente.jpg',(470,300))
-        self.label(left,'Nueva familia de billetes · BCRP / Infobae\nImagen referencial para uso educativo.',9,MUTED).pack(anchor='w',pady=8)
-        right=self.card(content,padx=20,pady=18);right.pack(side='left',fill='both',expand=True)
-        self.label(right,'Desglose de entrega',16,bold=True).pack(anchor='w',pady=(0,14))
-        out=self.table(right,['Billete','Cantidad','Subtotal'],height=5)
-        total=self.label(right,'',18,bold=True);total.pack(anchor='w',pady=18)
-        self.label(right,'Se elige el mayor billete que cabe en el saldo.\nSe asume disponibilidad ilimitada.\n\nLa estrategia no siempre es óptima:\ncon valores [1, 3, 4] y monto 6, el voraz\nusa 3 monedas; la solución óptima usa 2.',10,MUTED,justify='left').pack(anchor='w')
+        self.label(left,'Nueva familia BCRP · Imagen educativa / Infobae',9,MUTED,wraplength=380).pack(side='bottom',fill='x',pady=6)
+        picture=tk.Label(left,bg=WHITE);picture.pack(fill='both',expand=True)
+        original=Image.open(BASE/'assets/billetes-frente.jpg')
+        def resize(e):
+            pic=original.copy();pic.thumbnail((max(1,e.width-12),max(1,e.height-12)),Image.Resampling.LANCZOS)
+            photo=ImageTk.PhotoImage(pic);picture.config(image=photo);picture.image=photo
+        picture.bind('<Configure>',resize)
+        right=self.card(content,padx=16,pady=12);right.grid(row=0,column=1,sticky='nsew')
+        out=self.table(right,['Billete','Cantidad','Subtotal'],height=5,title='Desglose de entrega')
+        out.count.pack_forget()
         def run():
             try:n=int(amount.get());r=calcular_billetes_voraz(n)
             except ValueError:messagebox.showwarning('Monto inválido','Ingrese un entero no negativo y múltiplo de 10.');return
             out.delete(*out.get_children())
-            for b in BILLETES:out.insert('','end',values=(f'S/ {b}',r.get(b,0),f'S/ {b*r.get(b,0)}'))
-            total.config(text=f'{sum(r.values())} billetes  ·  S/ {n}')
+            for b in BILLETES:out.insert('','end',values=(f'S/ {b}',r.get(b,0),f'S/ {b*r.get(b,0):,.2f}'))
+            out.set_summary(['Total',f'{sum(r.values())} billetes',f'S/ {n:,.2f}'])
         self.button(top,'Calcular →',run).pack(side='left',pady=15);run()
 
     def show_mapa(self):
@@ -371,7 +413,7 @@ class App:
         self.heading('Gestión de usuarios','ADMINISTRACIÓN  ·  Cuentas, roles y acceso al sistema')
         c=self.card(self.content,padx=18,pady=18);c.pack(fill='both',expand=True)
         bar=tk.Frame(c,bg=WHITE);bar.pack(fill='x',pady=(0,15))
-        tree=self.table(c,['Usuario','Nombre','Rol','Estado'])
+        tree=self.table(c,['Usuario','Nombre','Rol','Estado'],title='Cuentas del sistema')
         rows=db.get_users(self.user)
         for u,n,r,a in rows:tree.insert('','end',iid=u,values=(u,n,r,'Activo' if a else 'Inactivo'))
         def edit():

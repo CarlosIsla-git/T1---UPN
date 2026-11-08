@@ -61,3 +61,14 @@ class Database(unittest.TestCase):
   for p in db.get_all():db.eliminar_en_db(p['Codigo'])
   db.init_db();self.assertEqual(db.get_all(),[])
 
+
+class Animation(unittest.TestCase):
+ def test_steps_preserve_records_and_match_algorithms(self):
+  data=[Pedido(*p).a_dict() for p in DATOS_INICIALES]
+  for name,fn in [('Burbuja',a.ordenar_burbuja),('Selección',a.ordenar_seleccion),('Inserción',a.ordenar_insercion)]:
+   for rows in [[],data,[{'Codigo':str(i),'Costo':x} for i,x in enumerate([2,1,2,0])]]:
+    steps=list(a.pasos_ordenamiento(rows,name));expected=fn(rows)
+    self.assertEqual(steps[-1][0],expected[0]);self.assertEqual(steps[-1][1],expected[1])
+    for state,count,active,message in steps:
+     self.assertEqual(sorted(p['Codigo'] for p in state),sorted(p['Codigo'] for p in rows))
+    self.assertEqual(steps[-1][3],'Ordenamiento completado')

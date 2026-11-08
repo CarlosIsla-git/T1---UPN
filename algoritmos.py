@@ -160,3 +160,37 @@ def resolver_reinas():
                 explorar(tab + [col])
     explorar([])
     return soluciones
+
+def pasos_ordenamiento(pedidos, metodo):
+    """Generador incremental: conserva identidad, emite comparaciones y cambios."""
+    lista=[p.copy() for p in pedidos];comparaciones=0
+    def estado(indices,mensaje):return [p.copy() for p in lista],comparaciones,indices,mensaje
+    if metodo=='Burbuja':
+        for i in range(len(lista)):
+            for j in range(len(lista)-i-1):
+                comparaciones+=1
+                yield estado((j,j+1),'Comparando pedidos adyacentes')
+                if lista[j]['Costo']>lista[j+1]['Costo']:
+                    lista[j],lista[j+1]=lista[j+1],lista[j]
+                    yield estado((j,j+1),'Intercambio de posiciones')
+    elif metodo=='Selección':
+        for i in range(len(lista)-1):
+            menor=i
+            for j in range(i+1,len(lista)):
+                comparaciones+=1
+                if lista[j]['Costo']<lista[menor]['Costo']:menor=j
+                yield estado((menor,j),'Buscando el menor costo')
+            if i!=menor:
+                lista[i],lista[menor]=lista[menor],lista[i]
+                yield estado((i,menor),'Colocando el mínimo en su posición')
+    elif metodo=='Inserción':
+        for i in range(1,len(lista)):
+            j=i
+            while j>0:
+                comparaciones+=1
+                yield estado((j-1,j),'Comparando con el tramo ordenado')
+                if lista[j-1]['Costo']<=lista[j]['Costo']:break
+                lista[j-1],lista[j]=lista[j],lista[j-1];j-=1
+                yield estado((j,j+1),'Insertando en el tramo ordenado')
+    else:raise ValueError('Método desconocido')
+    yield estado((),'Ordenamiento completado')
