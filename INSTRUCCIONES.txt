@@ -1,0 +1,58 @@
+
+   🚚 SGIOL - UPN CARGO S.A.C.
+   Sistema de Gestion Integral de Ordenes Logisticas
+   Trabajo Grupal - grupo 09 - UPN
+
+
+HOLA CHICOS! LEAN ESTO ANTES DE ABRIR 👍
+
+📌 PASO 1: INSTALAR PYTHON (Solo 1 vez)
+
+Si ya tienes Python, pasa al PASO 2.
+
+1. Entra a: https://www.python.org/downloads
+2. Descarga e instala.
+3. IMPORTANTE: Al instalar marca la casilla:
+   [X] Add python.exe to PATH
+4. INSTALA SQLITE STUDIO - para la base de datos.
+
+📌 PASO 2: INSTALAR LIBRERIAS (Solo 1 vez)
+
+1. Abre esta carpeta donde esta este archivo.
+2. En la barra de arriba donde esta la ruta,
+   escribe: cmd  y pulsa Enter.
+3. En la ventana negra que sale, pega esto:
+
+   pip install -r requirements.txt
+
+Eso instala automaticamente:
+   - Pillow     -> Para el logo
+   - matplotlib -> Para el grafico de P2
+   - python-docx -> Para el informe en Word
+
+Si prefieres instalar a mano, pega esto:
+   pip install Pillow matplotlib python-docx
+
+📌 PASO 3: ABRIR EL SISTEMA
+
+En la misma ventana negra, pega:
+
+   python main.py
+
+Si te abre el sistema con el logo de UPN CARGO,
+ya esta listo! ✅
+
+📌 PARA AGREGAR MAS CODIGO
+
+- NO toques main.py ni database.py
+- Agrega tu parte en vistas.py
+- Cuando termines, comprime la carpeta y
+  devuelvela con tu nombre:
+  Ejemplo: SGIOL_Juan_P2.zip
+
+❌ SI TE SALE ERROR
+
+Mandame captura del error al grupo.
+No borres nada.
+
+Gracias! 🙏
