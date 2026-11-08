@@ -1,0 +1,44 @@
+# Trabajo T1 UPN
+
+Aplicación de escritorio para UPN Cargo S.A.C., desarrollada en Python y Tkinter.
+
+## Inicio
+
+```bat
+py -3.13 -m pip install -r requirements.txt
+py -3.13 main.py
+```
+
+También puede ejecutarse el archivo `INICIAR.cmd`. Usa el lanzador de Python o la instalación Python313 del usuario.
+
+Cuenta inicial: **admin / admin**. Se crea una sola vez en `usuarios.db`, con contraseña derivada usando PBKDF2-HMAC-SHA256 y sal aleatoria. Administre cuentas desde Gestión de usuarios. El operador accede a las seis actividades; la administración de cuentas verifica el rol también en persistencia. La autenticación es local, no un servicio multiusuario de red.
+
+## Ramas
+
+- `main`: versión original, commit 9f4342f.
+- `DEV`: rediseño y funcionalidades T1.
+
+## Funcionalidades
+
+1. Pedidos: alta, edición, eliminación confirmada, filtro por nombre, métricas y exportación con selector de destino PDF/DOCX.
+2. Búsqueda: cuatro algoritmos, resultados por método, intervalo acotado y comparación de pedidos examinados.
+3. Ordenamiento: burbuja, selección e inserción, gráficos adaptables y comparación.
+4. Voraz: casos 380, 670 y 920, desglose de las cinco denominaciones e imagen referencial.
+5. Grafos: mapa del Perú, BFS, Prim, leyenda y controles laterales. Pesos académicos, no mediciones de carreteras.
+6. Reinas: tablero interactivo y enumeración de las 92 soluciones.
+
+`pedidos.db` conserva los datos existentes. Su ubicación es relativa al archivo del programa, no al directorio desde donde se ejecuta. `usuarios.db` se genera localmente y no se versiona. Las contraseñas no se almacenan en texto plano.
+
+## Validación
+
+```bat
+py -3.13 -m unittest discover -s tests -v
+```
+
+## Recursos
+
+- Billetes: imagen de la nueva familia BCRP publicada por Infobae, https://www.infobae.com/peru/2024/11/08/bcrp-redujo-la-tasa-de-interes-de-referencia-a-5/ (08/11/2024). Uso educativo; la imagen no se presenta como recurso de autoría propia.
+- Geometría Perú: Natural Earth, https://github.com/datasets/geo-countries, datos de dominio público. Coordenadas de ciudades aproximadas para visualización.
+- Ilustración del camión: dibujo vectorial en Canvas, creado para esta interfaz.
+
+La exportación genera un informe con análisis y resultados reales al momento de guardar. Revisar los datos de presentación académica antes de entregar.

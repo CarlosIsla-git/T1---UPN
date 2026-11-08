@@ -1,3 +1,4 @@
 Pillow
 matplotlib
 python-docx
+reportlab

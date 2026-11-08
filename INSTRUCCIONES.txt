@@ -1,58 +1,33 @@
+TRABAJO T1 UPN - SGIOL
 
-   🚚 SGIOL - UPN CARGO S.A.C.
-   Sistema de Gestion Integral de Ordenes Logisticas
-   Trabajo Grupal - grupo 09 - UPN
+1. INSTALAR DEPENDENCIAS DESDE CMD
 
+py -3.13 -m pip install -r requirements.txt
 
-HOLA CHICOS! LEAN ESTO ANTES DE ABRIR 👍
+Si el lanzador py no está disponible:
+"%LocalAppData%\Programs\Python\Python313\python.exe" -m pip install -r requirements.txt
 
-📌 PASO 1: INSTALAR PYTHON (Solo 1 vez)
+2. ABRIR
 
-Si ya tienes Python, pasa al PASO 2.
+Doble clic en INICIAR.cmd, o ejecutar:
+py -3.13 main.py
 
-1. Entra a: https://www.python.org/downloads
-2. Descarga e instala.
-3. IMPORTANTE: Al instalar marca la casilla:
-   [X] Add python.exe to PATH
-4. INSTALA SQLITE STUDIO - para la base de datos.
+3. ACCESO INICIAL
 
-📌 PASO 2: INSTALAR LIBRERIAS (Solo 1 vez)
+Usuario: admin
+Contraseña: admin
 
-1. Abre esta carpeta donde esta este archivo.
-2. En la barra de arriba donde esta la ruta,
-   escribe: cmd  y pulsa Enter.
-3. En la ventana negra que sale, pega esto:
+En Gestión de usuarios, el administrador puede crear y editar cuentas, cambiar contraseñas y activar o desactivar usuarios.
 
-   pip install -r requirements.txt
+4. INFORMES
 
-Eso instala automaticamente:
-   - Pillow     -> Para el logo
-   - matplotlib -> Para el grafico de P2
-   - python-docx -> Para el informe en Word
+En Gestión de pedidos, botón Informe situado encima de la tabla. Seleccione destino y formato PDF o Word. Si cancela el diálogo no se crea ningún archivo.
 
-Si prefieres instalar a mano, pega esto:
-   pip install Pillow matplotlib python-docx
+5. DATOS
 
-📌 PASO 3: ABRIR EL SISTEMA
+pedidos.db contiene los pedidos. usuarios.db se crea automáticamente en el primer inicio y no se sube a GitHub. Respaldar ambas bases para conservar operaciones y cuentas. No hace falta instalar SQLite Studio para ejecutar el sistema.
 
-En la misma ventana negra, pega:
+6. RAMAS
 
-   python main.py
-
-Si te abre el sistema con el logo de UPN CARGO,
-ya esta listo! ✅
-
-📌 PARA AGREGAR MAS CODIGO
-
-- NO toques main.py ni database.py
-- Agrega tu parte en vistas.py
-- Cuando termines, comprime la carpeta y
-  devuelvela con tu nombre:
-  Ejemplo: SGIOL_Juan_P2.zip
-
-❌ SI TE SALE ERROR
-
-Mandame captura del error al grupo.
-No borres nada.
-
-Gracias! 🙏
+main: versión original.
+DEV: rediseño de interfaz y cumplimiento de las actividades T1.
