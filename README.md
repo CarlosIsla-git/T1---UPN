@@ -41,6 +41,6 @@ py -3.13 -m unittest discover -s tests -v
 - Geometría Perú: Natural Earth, https://github.com/datasets/geo-countries, datos de dominio público. Coordenadas de ciudades aproximadas para visualización.
 - Ilustración del camión: dibujo vectorial en Canvas, creado para esta interfaz.
 
-La exportación genera un informe con análisis y resultados reales al momento de guardar. Revisar los datos de presentación académica antes de entregar.
+El botón Informe imprime el estado actual de Gestión de pedidos: indicadores generales, filtro de cliente, lista filtrada completa (incluye filas fuera del área de desplazamiento), subtotales, total general, usuario y fecha de Lima. Exporta PDF horizontal o Word; no genera el informe técnico académico.
 
 Las tablas comparten cabecera oscura, filas alternadas, etiquetas de prioridad/estado, selección por clic o teclado y resumen fijo. El total general de pedidos incluye todos los registros aunque se filtre por cliente.

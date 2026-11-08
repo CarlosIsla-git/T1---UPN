@@ -72,3 +72,20 @@ class Animation(unittest.TestCase):
     for state,count,active,message in steps:
      self.assertEqual(sorted(p['Codigo'] for p in state),sorted(p['Codigo'] for p in rows))
     self.assertEqual(steps[-1][3],'Ordenamiento completado')
+
+class ReportePedidos(unittest.TestCase):
+ def test_reporte_filtrado_y_vacio(self):
+  from docx import Document
+  data=[Pedido(*p).a_dict() for p in DATOS_INICIALES]
+  with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as d:
+   for subset in [data[:2],[]]:
+    path=Path(d)/'estado.docx'
+    generar(path,subset,todos=data,filtro='Cliente',usuario='Administrador',fecha='08/11/2026 19:00')
+    doc=Document(path)
+    text=' '.join(p.text for p in doc.paragraphs)
+    self.assertIn('Gestión de pedidos',text);self.assertIn('Filtro de cliente: Cliente',text)
+    table=' '.join(c.text for r in doc.tables[1].rows for c in r.cells)
+    self.assertIn('Total listado',table);self.assertIn('Total general',table)
+    self.assertNotIn('PED003',table)
+    if subset:self.assertIn('PED001',table);self.assertIn('PED002',table)
+    else:self.assertIn('Sin resultados',table)

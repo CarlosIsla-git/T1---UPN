@@ -164,9 +164,10 @@ class App:
         def fill(*args):
             tree.delete(*tree.get_children())
             # La actividad 1 requiere coincidencias en el nombre del cliente.
-            rows=[p for p in db.get_all() if search.get().strip().casefold() in p['Cliente'].casefold()]
+            rows=[p for p in data if search.get().strip().casefold() in p['Cliente'].casefold()]
             for i,p in enumerate(rows):tree.insert('', 'end',iid=p['Codigo'],values=(p['Codigo'],p['Cliente'],p['Ciudad'],f"{p['Peso']:.2f}",p['Prioridad'],f"{p['Costo']:.2f}"),tags=('odd',) if i%2 else ())
-            all_rows=db.get_all()
+            all_rows=data
+            self.report_state={'pedidos':[p.copy() for p in rows],'todos':[p.copy() for p in data],'filtro':search.get().strip()}
             tree.set_summary(['Total general',f'{len(all_rows)} pedidos','',f"{sum(p['Peso'] for p in all_rows):.1f} kg",f"{sum(p['Prioridad']=='Alta' for p in all_rows)} altas",f"{sum(p['Costo'] for p in all_rows):,.2f}"],total=len(all_rows))
         self.button(toolbar,'⌕ Buscar cliente',fill,'secondary').pack(side='left')
         self.button(toolbar,'↓ Informe',self.generar_informe,'secondary').pack(side='right',padx=6)
@@ -206,11 +207,12 @@ class App:
         self.button(win,'Guardar pedido',save).pack(fill='x',padx=34,pady=25)
 
     def generar_informe(self):
-        path=filedialog.asksaveasfilename(parent=self.root,title='Guardar informe técnico',initialfile='Grupo Nro. 09.pdf',defaultextension='.pdf',filetypes=[('Documento PDF','*.pdf'),('Documento Word','*.docx')])
+        path=filedialog.asksaveasfilename(parent=self.root,title='Guardar estado de Gestión de pedidos',initialfile='Estado de pedidos.pdf',defaultextension='.pdf',filetypes=[('Documento PDF','*.pdf'),('Documento Word','*.docx')])
         if not path:return
         try:
             from informes import generar
-            generar(path,db.get_all())
+            snapshot=getattr(self,'report_state',{'pedidos':db.get_all()})
+            generar(path,**snapshot,usuario=self.user['nombre'] if self.user else '')
         except Exception as ex:messagebox.showerror('Informe',f'No se pudo generar el informe:\n{ex}');return
         messagebox.showinfo('Informe guardado',f'Archivo guardado en:\n{path}')
 
