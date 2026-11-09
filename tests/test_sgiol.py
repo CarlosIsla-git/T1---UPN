@@ -1,10 +1,12 @@
 import unittest,tempfile,sqlite3
 from pathlib import Path
 from unittest.mock import patch
-import database as db
-import algoritmos as a
-from modelos import DATOS_INICIALES,Pedido,GRAFO
-from informes import generar
+from datos import database as db
+from servicios import algoritmos as a
+from datos.iniciales import DATOS_INICIALES
+from datos.configuracion import GRAFO
+from modelos import Pedido
+from servicios.informes import generar
 
 class Algorithms(unittest.TestCase):
  def setUp(self):self.data=[Pedido(*p).a_dict() for p in DATOS_INICIALES]

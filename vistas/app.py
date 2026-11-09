@@ -6,12 +6,12 @@ from pathlib import Path
 from PIL import Image, ImageTk
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-import database as db
-from modelos import CIUDADES, PRIORIDADES, BILLETES, GRAFO
-from algoritmos import *
-from tablas import EnterpriseTable
+from datos import database as db
+from datos.configuracion import CIUDADES, PRIORIDADES, BILLETES, GRAFO
+from servicios.algoritmos import *
+from vistas.tablas import EnterpriseTable
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parents[1]
 YELLOW='#FFB900'; DARK='#171B21'; INK='#20252D'; MUTED='#707988'; BG='#F5F6F8'; WHITE='#FFFFFF'; BORDER='#E4E7EB'
 
 class App:
@@ -210,7 +210,7 @@ class App:
         path=filedialog.asksaveasfilename(parent=self.root,title='Guardar estado de Gestión de pedidos',initialfile='Estado de pedidos.pdf',defaultextension='.pdf',filetypes=[('Documento PDF','*.pdf'),('Documento Word','*.docx')])
         if not path:return
         try:
-            from informes import generar
+            from servicios.informes import generar
             snapshot=getattr(self,'report_state',{'pedidos':db.get_all()})
             generar(path,**snapshot,usuario=self.user['nombre'] if self.user else '')
         except Exception as ex:messagebox.showerror('Informe',f'No se pudo generar el informe:\n{ex}');return

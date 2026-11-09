@@ -1,5 +1,5 @@
 from collections import deque
-from modelos import BILLETES, GRAFO
+from datos.configuracion import BILLETES, GRAFO
 
 def buscar_pedidos_por_texto(lista_pedidos, texto_busqueda):
     """P2 REQUISITO: busca pedidos cuyo Codigo o Cliente CONTENGA el texto.

@@ -6,7 +6,8 @@ import hashlib
 import secrets
 import hmac
 import math
-from modelos import DATOS_INICIALES, CIUDADES, PRIORIDADES
+from datos.iniciales import DATOS_INICIALES
+from datos.configuracion import CIUDADES, PRIORIDADES
 
 DB = Path(__file__).resolve().with_name('pedidos.db')
 USERS_DB = Path(__file__).resolve().with_name('usuarios.db')
