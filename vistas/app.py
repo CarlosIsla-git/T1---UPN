@@ -1,4 +1,4 @@
-"""Interfaz empresarial de SGIOL: seis actividades T1 y control de acceso."""
+"""Interfaz empresarial de SGIOL: seis actividades T1."""
 import json
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
@@ -17,7 +17,6 @@ YELLOW='#FFB900'; DARK='#171B21'; INK='#20252D'; MUTED='#707988'; BG='#F5F6F8'; 
 class App:
     def __init__(self, root):
         self.root=root
-        self.user=None
         self.images={}
         root.title('Trabajo T1 UPN | UPN Cargo · Smart Logistics')
         root.geometry('1280x700')
@@ -31,8 +30,9 @@ class App:
         style.map('Treeview',background=[('selected','#FFF0BE')],foreground=[('selected',INK)])
         style.configure('TCombobox',padding=7)
         style.configure('TEntry',padding=7)
-        db.init_db()
-        self.show_login()
+        db.init_pedidos()
+        self.build_shell()
+        self.navigate('pedidos')
 
     def label(self,parent,text,size=10,color=INK,bold=False,bg=None,**kw):
         return tk.Label(parent,text=text,font=('Segoe UI',size,'bold' if bold else 'normal'),bg=bg or parent.cget('bg'),fg=color,**kw)
@@ -67,45 +67,6 @@ class App:
         self.root.unbind('<Return>')
         for w in self.root.winfo_children(): w.destroy()
 
-    def show_login(self):
-        self.user=None; self.clear_root()
-        shell=tk.Frame(self.root,bg=BG); shell.pack(fill='both',expand=True)
-        hero=tk.Frame(shell,bg=DARK); hero.place(relx=0,rely=0,relwidth=.52,relheight=1)
-        self.label(hero,'UPN CARGO',30,WHITE,True).pack(anchor='w',padx=55,pady=(70,0))
-        self.label(hero,'SMART LOGISTICS',12,YELLOW,True).pack(anchor='w',padx=58,pady=(8,25))
-        art=tk.Canvas(hero,bg=DARK,height=280,highlightthickness=0); art.pack(fill='x',padx=40)
-        def truck(e):
-            art.delete('all'); w=art.winfo_width(); x=max(35,(w-360)/2)
-            for a,b in [(20,65),(80,220),(w-60,90)]:
-                art.create_oval(a,b,a+12,b+12,fill=YELLOW,outline='')
-            art.create_line(35,230,w-35,230,fill='#444C58',width=2,dash=(5,9))
-            art.create_rectangle(x,75,x+240,203,fill=YELLOW,outline='')
-            art.create_polygon(x+248,120,x+300,120,x+350,164,x+350,203,x+248,203,fill='#FFD768',outline='')
-            art.create_polygon(x+260,130,x+291,130,x+321,161,x+260,161,fill=DARK)
-            art.create_text(x+120,138,text='UPN CARGO',font=('Segoe UI',21,'bold'),fill=DARK)
-            for cx in [x+65,x+285]:
-                art.create_oval(cx-25,180,cx+25,230,fill='#303844',outline=DARK,width=5)
-                art.create_oval(cx-9,196,cx+9,214,fill=YELLOW,outline='')
-        art.bind('<Configure>',truck)
-        self.label(hero,'Cada pedido, una conexión.',24,WHITE,True).pack(anchor='w',padx=55,pady=(25,10))
-        self.label(hero,'Gestiona envíos, compara algoritmos y\nconecta los centros de distribución del Perú.',12,'#A0A8B5',justify='left').pack(anchor='w',padx=55)
-        self.label(hero,'TRABAJO T1  /  GRUPO 09',9,'#8993A3',True).pack(side='bottom',anchor='w',padx=55,pady=35)
-        right=tk.Frame(shell,bg=BG); right.place(relx=.52,rely=0,relwidth=.48,relheight=1)
-        box=self.card(right,padx=35,pady=35); box.place(relx=.5,rely=.5,anchor='center',relwidth=.82)
-        self.label(box,'Bienvenido al sistema',23,bold=True).pack(anchor='w')
-        self.label(box,'Ingresa con tu cuenta de UPN Cargo.',11,MUTED).pack(anchor='w',pady=(8,26))
-        f,u,entry=self.field(box,'USUARIO'); f.pack(fill='x',pady=8)
-        f,p,_=self.field(box,'CONTRASEÑA',secret=True); f.pack(fill='x',pady=8)
-        error=self.label(box,'',10,'#B92C43',wraplength=320); error.pack(fill='x',pady=10)
-        def login():
-            result=db.autenticar(u.get(),p.get())
-            if not result:
-                error.config(text='Usuario o contraseña incorrectos, o cuenta inactiva.'); return
-            self.user=result; self.build_shell(); self.navigate('pedidos')
-        self.button(box,'Iniciar sesión  →',login).pack(fill='x',pady=8)
-        self.label(box,'Acceso al sistema de operaciones logísticas',9,MUTED).pack(pady=(16,0))
-        self.root.bind('<Return>',lambda e:login()); entry.focus_set()
-
     def build_shell(self):
         self.clear_root()
         tk.Frame(self.root,bg=YELLOW,height=4).pack(fill='x')
@@ -117,17 +78,14 @@ class App:
         self.label(side,'Pedidos, rutas y optimización',9,'#8E98A6').pack(anchor='w',padx=22,pady=(6,10))
         self.nav={}
         items=[('pedidos','▣','Gestión de pedidos','OPERACIÓN'),('busqueda','⌕','Búsqueda gráfica','ALGORITMOS'),('orden','≡','Ordenamiento visual',None),('billetes','▤','Billetes voraz',None),('mapa','◇','Mapa + MST',None),('reinas','♛','Reinas interactivas',None)]
-        if self.user['rol']=='Administrador': items.append(('usuarios','♙','Gestión de usuarios','ADMINISTRACIÓN'))
         for key,icon,title,group in items:
             if group:self.label(side,group,8,'#737F90',True).pack(anchor='w',padx=25,pady=(12,6))
             b=tk.Button(side,text=f'{icon}   {title}',anchor='w',padx=15,pady=8,bd=0,bg=DARK,fg='#BBC2CC',font=('Segoe UI',10),cursor='hand2',command=lambda k=key:self.navigate(k))
             b.pack(fill='x',padx=12,pady=2); self.nav[key]=b
-        self.button(side,'↪  Cerrar sesión',self.show_login,'dark').pack(side='bottom',fill='x',padx=18,pady=10)
         self.label(side,'●  UPN Cargo S.A.C.',10,YELLOW,True).pack(side='bottom',anchor='w',padx=24,pady=4)
         main=tk.Frame(self.root,bg=BG);main.pack(side='left',fill='both',expand=True)
         top=tk.Frame(main,bg=WHITE,height=48);top.pack(fill='x');top.pack_propagate(False)
         self.label(top,'OPERACIONES  /  SGIOL',9,MUTED,True).pack(side='left',padx=26)
-        self.label(top,f"●  {self.user['nombre']}  ·  {self.user['rol']}",10,INK).pack(side='right',padx=24)
         self.content=tk.Frame(main,bg=BG);self.content.pack(fill='both',expand=True,padx=26,pady=14)
 
     def navigate(self,key):
@@ -212,7 +170,7 @@ class App:
         try:
             from servicios.informes import generar
             snapshot=getattr(self,'report_state',{'pedidos':db.get_all()})
-            generar(path,**snapshot,usuario=self.user['nombre'] if self.user else '')
+            generar(path,**snapshot)
         except Exception as ex:messagebox.showerror('Informe',f'No se pudo generar el informe:\n{ex}');return
         messagebox.showinfo('Informe guardado',f'Archivo guardado en:\n{path}')
 
@@ -409,32 +367,3 @@ class App:
                 else:state['cells'].add(key)
                 draw();info.config(text=f"{len(state['cells'])}/8 reinas colocadas.\nLas casillas rojas indican conflictos.")
         board.bind('<Configure>',draw);board.bind('<Button-1>',click)
-
-    def show_usuarios(self):
-        db.require_admin(self.user)
-        self.heading('Gestión de usuarios','ADMINISTRACIÓN  ·  Cuentas, roles y acceso al sistema')
-        c=self.card(self.content,padx=18,pady=18);c.pack(fill='both',expand=True)
-        bar=tk.Frame(c,bg=WHITE);bar.pack(fill='x',pady=(0,15))
-        tree=self.table(c,['Usuario','Nombre','Rol','Estado'],title='Cuentas del sistema')
-        rows=db.get_users(self.user)
-        for u,n,r,a in rows:tree.insert('','end',iid=u,values=(u,n,r,'Activo' if a else 'Inactivo'))
-        def edit():
-            if not tree.selection():messagebox.showinfo('Usuarios','Seleccione un usuario.');return
-            self.user_dialog(next(row for row in rows if row[0]==tree.selection()[0]))
-        self.button(bar,'+ Nuevo usuario',self.user_dialog).pack(side='left')
-        self.button(bar,'Editar / activar / desactivar',edit,'secondary').pack(side='left',padx=10)
-        self.label(c,'Administrador: gestiona usuarios y operaciones. Operador: utiliza los seis módulos de logística.',10,MUTED).pack(anchor='w',pady=15)
-
-    def user_dialog(self,row=None):
-        win=tk.Toplevel(self.root);win.title('Cuenta de usuario');win.geometry('460x530');win.configure(bg=WHITE);win.transient(self.root);win.grab_set()
-        self.label(win,'Editar cuenta' if row else 'Nueva cuenta',22,bold=True).pack(anchor='w',padx=28,pady=20)
-        fields=[]
-        for label,value,vals,secret in [('Usuario',row[0] if row else '',None,False),('Nombre',row[1] if row else '',None,False),('Contraseña (vacía = conservar)' if row else 'Contraseña','',None,True),('Rol',row[2] if row else 'Operador',['Administrador','Operador'],False)]:
-            f,v,w=self.field(win,label,value,vals,secret);f.pack(fill='x',padx=28,pady=8);fields.append(v)
-            if row and label=='Usuario':w.configure(state='disabled')
-        active=tk.BooleanVar(value=bool(row[3]) if row else True);tk.Checkbutton(win,text='Cuenta activa',variable=active,bg=WHITE).pack(anchor='w',padx=28,pady=10)
-        def save():
-            try:db.save_user(self.user,*[v.get() for v in fields],active.get(),editar=bool(row))
-            except (ValueError,PermissionError) as ex:messagebox.showerror('Usuarios',str(ex),parent=win);return
-            win.destroy();self.navigate('usuarios')
-        self.button(win,'Guardar cuenta',save).pack(fill='x',padx=28,pady=15)

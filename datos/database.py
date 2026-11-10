@@ -31,6 +31,10 @@ def init_db():
         conn.execute('CREATE TABLE IF NOT EXISTS usuarios (usuario TEXT PRIMARY KEY COLLATE NOCASE, nombre TEXT NOT NULL, clave TEXT NOT NULL, rol TEXT NOT NULL, activo INTEGER NOT NULL DEFAULT 1)')
         if conn.execute('SELECT COUNT(*) FROM usuarios').fetchone()[0] == 0:
             conn.execute('INSERT INTO usuarios VALUES (?,?,?,?,?)', ('admin','Administrador',password_hash('admin'),'Administrador',1))
+    init_pedidos()
+
+def init_pedidos():
+    """Inicializa solo los pedidos; no consulta ni crea cuentas de usuario."""
     with connection(DB) as conn:
         exists = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='pedidos'").fetchone()
         conn.execute('CREATE TABLE IF NOT EXISTS pedidos (Codigo TEXT PRIMARY KEY, Cliente TEXT, Ciudad TEXT, Peso REAL, Prioridad TEXT, Costo REAL)')

@@ -15,8 +15,11 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
  with patch.multiple(db,DB=Path(d)/'pedidos.db',USERS_DB=Path(d)/'usuarios.db'):
   root=tk.Tk();app=App(root);root.state('normal');root.geometry('1280x680+0+0');root.update()
   errors=[];root.report_callback_exception=lambda *args:errors.append(str(args[1]))
-  app.user=db.autenticar('admin','admin');app.build_shell()
-  for key in ['pedidos','busqueda','orden','billetes','mapa','reinas','usuarios']:
+  assert app.active=='pedidos'
+  assert 'usuarios' not in app.nav
+  assert not hasattr(app,'show_login')
+  assert not db.USERS_DB.exists()
+  for key in ['pedidos','busqueda','orden','billetes','mapa','reinas']:
    app.navigate(key);root.update()
    clipped=[]
    for w in walk(root):
@@ -37,10 +40,6 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as d:
     assert app.animation_job is not None
    if key=='pedidos':
     app.pedido_dialog();root.update()
-    for w in root.winfo_children():
-     if isinstance(w,tk.Toplevel):w.destroy()
-   if key=='usuarios':
-    app.user_dialog();root.update()
     for w in root.winfo_children():
      if isinstance(w,tk.Toplevel):w.destroy()
   for ext in ['pdf','docx']:

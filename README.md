@@ -11,7 +11,7 @@ py -3.13 main.py
 
 También puede ejecutarse el archivo `INICIAR.cmd`. Usa el lanzador de Python o la instalación Python313 del usuario.
 
-Cuenta inicial: **admin / admin**. Se crea una sola vez en `datos/usuarios.db`, con contraseña derivada usando PBKDF2-HMAC-SHA256 y sal aleatoria. Administre cuentas desde Gestión de usuarios. El operador accede a las seis actividades; la administración de cuentas verifica el rol también en persistencia. La autenticación es local, no un servicio multiusuario de red.
+El sistema abre directamente en Gestión de pedidos, sin login ni gestión de usuarios.
 
 ## Ramas
 
@@ -27,7 +27,7 @@ Cuenta inicial: **admin / admin**. Se crea una sola vez en `datos/usuarios.db`, 
 5. Grafos: mapa del Perú, BFS, Prim, leyenda y controles laterales. Pesos académicos, no mediciones de carreteras.
 6. Reinas: tablero interactivo y enumeración de las 92 soluciones.
 
-`datos/pedidos.db` conserva los datos existentes. Su ubicación es relativa al archivo del programa, no al directorio desde donde se ejecuta. `datos/usuarios.db` se genera localmente y no se versiona. Las contraseñas no se almacenan en texto plano.
+`datos/pedidos.db` conserva los datos existentes. Su ubicación es relativa al archivo del programa, no al directorio desde donde se ejecuta. La base `datos/usuarios.db` existente se conserva, pero la aplicación no la utiliza ni crea cuentas nuevas.
 
 ## Validación
 
@@ -41,7 +41,7 @@ py -3.13 -m unittest discover -s tests -v
 - Geometría Perú: Natural Earth, https://github.com/datasets/geo-countries, datos de dominio público. Coordenadas de ciudades aproximadas para visualización.
 - Ilustración del camión: dibujo vectorial en Canvas, creado para esta interfaz.
 
-El botón Informe imprime el estado actual de Gestión de pedidos: indicadores generales, filtro de cliente, lista filtrada completa (incluye filas fuera del área de desplazamiento), subtotales, total general, usuario y fecha de Lima. Exporta PDF horizontal o Word; no genera el informe técnico académico.
+El botón Informe imprime el estado actual de Gestión de pedidos: indicadores generales, filtro de cliente, lista filtrada completa (incluye filas fuera del área de desplazamiento), subtotales, total general, fecha de Lima. Exporta PDF horizontal o Word; no genera el informe técnico académico.
 
 Las tablas comparten cabecera oscura, filas alternadas, etiquetas de prioridad/estado, selección por clic o teclado y resumen fijo. El total general de pedidos incluye todos los registros aunque se filtre por cliente.
 
@@ -51,11 +51,11 @@ Las tablas comparten cabecera oscura, filas alternadas, etiquetas de prioridad/e
 - `vistas/app.py`: ventanas, navegación y módulos de la interfaz.
 - `vistas/tablas.py`: componente visual compartido de tablas.
 - `modelos/entidades.py`: clases Pedido, Persona y Cliente.
-- `datos/database.py`: acceso a SQLite y autenticación.
+- `datos/database.py`: acceso a SQLite; funciones anteriores de autenticación conservadas sin uso en la interfaz.
 - `datos/configuracion.py`: constantes y grafo académico.
 - `datos/iniciales.py`: pedidos iniciales para una base nueva.
 - `datos/pedidos.db`: base de pedidos existente.
-- `datos/usuarios.db`: cuentas locales; excluida de Git.
+- `datos/usuarios.db`: base anterior conservada, fuera de uso y excluida de Git.
 - `servicios/algoritmos.py`: búsquedas, ordenamientos, grafos y backtracking.
 - `servicios/informes.py`: exportación del estado de pedidos.
 - `assets/`: imágenes y mapa.
